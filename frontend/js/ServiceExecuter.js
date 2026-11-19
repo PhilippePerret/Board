@@ -32,11 +32,13 @@ class ServiceExecuter {
   execOnProject(projet){  D.on && D.trace(projet, 'ServiceExecuter.')
     this.projet = projet
     this._rerun = () => this.execOnProject(projet)
-    this.runWithDynParams(projet.common_services_data[this.id])
+    this.runWithDynParams(projet.common_services_data?.[this.id] ?? [])
   }
 
   runWithDynParams(baseParams){
     const SDATA = (ALL_SERVICES_DATA).filter(d => d.id == this.id)[0]
+    // Valeurs persistées au-delà des params déclarés (ex. ancien schéma) : ignorées
+    if (Array.isArray(baseParams)) baseParams = baseParams.slice(0, SDATA.params.length)
     const dynParams = SDATA.dynParams || []
     const dictParamsValues = this.persistedDictParamsValues(SDATA, baseParams)
     const fixed = this.service.fixed ?? {}

@@ -369,6 +369,7 @@ class Service {
    */
   ensureServiceData(projet){
     historize("-> ensureServiceData", projet)
+    if (this.params.length === 0) return true
     const stored = projet.common_services_data && projet.common_services_data[this.id]
     if (!stored) return this.defineCommonServiceParameters(projet)
     // this.params.length = nombre de paramètres attendus par le schéma

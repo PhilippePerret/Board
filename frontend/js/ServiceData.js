@@ -99,9 +99,10 @@ const ISSUE_ACTION_WITHOUT_COMS = {'view': true, 'pin': true, 'unpin': true, 'fi
 
 const COUNTDOWN_PROPERTIES = {
     front: Clock.instance.toggle.bind(Clock.instance)
-  , params: [
-        {id: 'session-duration' , type: 'project', if_undefined: {id: 'session-duration', q: getMsg('work-session-duration'), type: 'integer', default: 120}}
-      , {id: 'work-duration'    , type: 'project', if_undefined: {id: 'work-duration', q: getMsg('work-section-duration'), type: 'integer', useLastAsDefault: true}}
+  , params: []
+  , dynParams: [
+        {id: 'session-duration' , type: 'integer', fixable: true, q: getMsg('work-session-duration'), default: 120}
+      , {id: 'work-duration'    , type: 'integer', fixable: true, q: getMsg('work-section-duration'), useLastAsDefault: true}
     ]
 }
 
