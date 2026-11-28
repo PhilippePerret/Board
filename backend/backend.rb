@@ -107,7 +107,10 @@ begin
     data = request["data"]
     project_id = data['id']
     # Debug.log("save-project reçu, id=#{project_id.inspect}")
-    IO.write(project_path(project_id), data.to_yaml)
+    card = project_path(project_id)
+    old_path = (YAML.safe_load(IO.read(card))['path'] rescue nil) if File.exist?(card)
+    paths = [data['path'], old_path].compact.reject(&:empty?).uniq.sort_by { |p| -p.length }
+    IO.write(card, relativize_project_paths(data, paths).to_yaml)
     APP_DATA['projects-in'] << project_id unless APP_DATA['projects-in'].include?(project_id)
     save_app_data
     RETOUR.data = {newProjectsIn: APP_DATA['projects-in']}
@@ -244,6 +247,7 @@ begin
     else
       begin
         RETOUR.data = YAML.safe_load(File.read(path).gsub(/\n\s+\n/,"\n\n"))
+        RETOUR.data = expand_project_paths(RETOUR.data) if File.dirname(File.expand_path(path)) == File.expand_path(PROJECT_CARD_FOLDER)
       rescue Psych::SyntaxError => e
         RETOUR.error = ['backend-invalid-yaml', [path, e.message]]
       end

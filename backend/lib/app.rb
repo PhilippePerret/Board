@@ -8,7 +8,7 @@ class << self
       APP_DATA['projects-in'].map do |project_id|
         if File.exist?(project_path(project_id))
           new_projects_in << project_id
-          YAML.safe_load(IO.read(project_path(project_id)))
+          load_project_card(project_path(project_id))
         end
       end.compact
     APP_DATA['projects-in'] = new_projects_in

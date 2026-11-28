@@ -81,6 +81,37 @@ def project_path(project_id)
   File.join(PROJECT_CARD_FOLDER, "#{project_id}.yaml")
 end
 
+PROJECT_PATH_MARK = 'PROJECT_PATH'
+PROJECT_PATH_KEYS_KEPT = ['path', 'card_path']
+
+# Remplace +paths+ (path du projet, ancien et nouveau) par PROJECT_PATH (issue #86)
+def relativize_project_paths(data, paths, top = true)
+  case data
+  when Hash
+    data.to_h { |k, v| [k, (top && PROJECT_PATH_KEYS_KEPT.include?(k)) ? v : relativize_project_paths(v, paths, false)] }
+  when Array then data.map { |v| relativize_project_paths(v, paths, false) }
+  when String
+    found = paths.find { |p| data == p || data.start_with?("#{p}/") }
+    found ? PROJECT_PATH_MARK + data[found.length..] : data
+  else data
+  end
+end
+
+def expand_project_paths(data, path = nil)
+  return data unless (path ||= data.is_a?(Hash) && data['path'])
+  case data
+  when Hash  then data.transform_values { |v| expand_project_paths(v, path) }
+  when Array then data.map { |v| expand_project_paths(v, path) }
+  when String
+    (data == PROJECT_PATH_MARK || data.start_with?("#{PROJECT_PATH_MARK}/")) ? path + data[PROJECT_PATH_MARK.length..] : data
+  else data
+  end
+end
+
+def load_project_card(card_path)
+  expand_project_paths(YAML.safe_load(IO.read(card_path)))
+end
+
 def options_for_archived_project
   new_projects_out = []
   options = APP_DATA['projects-out'].map do |pid|
@@ -104,7 +135,7 @@ def move_project_out_to_projects_in(pid)
     APP_DATA['projects-in'] << pid
     save_app_data
     return {
-      project: YAML.safe_load(IO.read(card_path)),
+      project: load_project_card(card_path),
       newProjectsIn: APP_DATA['projects-in'],
       newProjectsOut: APP_DATA['projects-out']
     }

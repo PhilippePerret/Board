@@ -290,6 +290,7 @@ class Project {
     if (!this.id ) this.id = uniqId()
     if (!this.title) this.title = getErr('--untitled-project--')
     if (!this.path ) raise("[SYSTEM] Le path du projet est obligatoire.")
+    this._savedPath = this.path
     if (!this.services) this.services = {startup: [], others: []}
     this.constructor.add(this)
     if (undefined == this.card_path) {
@@ -394,6 +395,10 @@ class Project {
       if (callback) this._pendingSaveCallbacks.push(callback)
       return
     }
+    if (this._savedPath && this.path && this.path !== this._savedPath) {
+      this.replacePathInData(this._savedPath, this.path)
+    }
+    this._savedPath = this.path
     const newData = {}
     PROJECT_DATA.map(d => d.id).forEach(prop => {
       if (prop === 'services') {
@@ -409,6 +414,28 @@ class Project {
         {action: "save-project", data: newData}
       , this.afterSave.bind(this, callback))
   }
+  // Changement du path du projet : actualisation de toutes ses données (issue #86)
+  replacePathInData(oldPath, newPath){
+    const repl = (v) => {
+      if ('string' == typeof v) {
+        return (v === oldPath || v.startsWith(`${oldPath}/`)) ? newPath + v.slice(oldPath.length) : v
+      } else if (Array.isArray(v)) {
+        return v.map(repl)
+      } else if (v && 'object' == typeof v && v.constructor === Object) {
+        return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, repl(x)]))
+      }
+      return v
+    }
+    PROJECT_DATA.map(d => d.id).forEach(prop => {
+      if (['id', 'path', 'services'].includes(prop)) return
+      this[prop] = repl(this[prop])
+    })
+    ;[...(this.services?.startup ?? []), ...(this.services?.others ?? [])].forEach(s => {
+      s.params = repl(s.params)
+      if (s.fixed) s.fixed = repl(s.fixed)
+    })
+  }
+
   afterSave(callback, retour){
     // console.log("retour Project.afterSave et callback", retour, callback)
     if (retour.data?.newProjectsIn) App.setData('projects-in', retour.data.newProjectsIn)
@@ -476,6 +503,7 @@ class Project {
     ;[...(this.services?.startup ?? []), ...(this.services?.others ?? [])].forEach(s => Service.remove(s.uuid ?? s.id))
     PROJECT_DATA.forEach(dprop => this[dprop.id] = data[dprop.id])
     this.data = data
+    this._savedPath = this.path
     if (!this.services) this.services = {startup: [], others: []}
     this.initServices()
     this.buildCard()
