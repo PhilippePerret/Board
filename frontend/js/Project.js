@@ -519,6 +519,7 @@ class Project {
       this.collapsed = !this.collapsed
       const container = this.constructor[this.collapsed?'standbyContainer':'container']
       container.append(this.obj)
+      App.updateData('projects-in')
       this.set('collapsed', this.collapsed, true)
       this.obj.classList[this.collapsed?'add':'remove']('collapsed')
       if (this.collapsed && this.constructor.current === this) {
@@ -729,6 +730,8 @@ class Project {
   }
 
   buildCard(){
+    const oldParent = this.obj?.parentNode
+    const oldNext   = this.obj?.nextSibling
     if (this.obj) {
       this.obj.remove()
       // cf. removeServiceFromListe() : évite que buildStartupContainer() réutilise l'ancien conteneur détaché
@@ -812,7 +815,7 @@ class Project {
     div.appendChild(this.othersField)
 
     const container = this.constructor[this.collapsed?'standbyContainer':'container']
-    container.appendChild(div)
+    container.insertBefore(div, oldParent === container ? oldNext : null)
     this.observe()
   }
 
