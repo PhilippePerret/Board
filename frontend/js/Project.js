@@ -1080,63 +1080,39 @@ class Project {
     }
     this.setNombreTachesInBadge(nombre)
   }
-  // Pastille todo : cases non cochées du fichier todo du projet + issues
-  // GitHub ouvertes de label "todo" (si le projet est sur GitHub).
-  // +fileOnly+ : recompte seulement le fichier (suivi), le nombre d'issues
-  // GitHub restant celui du dernier comptage complet.
-  getTodosAndSetBadge(callback, fileOnly = false){
-    server.send({
-        action:     'count-todos'
-      , path:       this.path
-      , todo_file:  (App.data && App.getData('todo-file')) || 'TODO.md'
-      , github:     !fileOnly && !!this.github_name
-    }, (retour) => {
-      this.setTodoBadge(retour, fileOnly)
+  // Pastille todo : issues GitHub ouvertes de label "todo"
+  getTodosAndSetBadge(callback){
+    server.send({action: 'count-todos', path: this.path}, (retour) => {
+      this.setTodoBadge(retour)
       'function' == typeof callback && callback()
     })
   }
-  setTodoBadge(retour, fileOnly = false){
-    const data = retour?.data ?? {}
-    this.todoFilePath   = data.todo_file
-    this.todoFileExists = !!data.file_exists
-    this.todoFileCount  = data.file ?? 0
-    if (!fileOnly) this.todoGithubCount = data.github ?? 0
-    const nombre = this.todoFileCount + (this.todoGithubCount ?? 0)
+  setTodoBadge(retour){
+    const nombre = retour?.data?.github ?? 0
     this.todoBadge.textContent = nombre
-    this.todoBadge.title = getMsg('todo-badge-title', [this.todoFileCount, this.todoGithubCount ?? 0])
+    this.todoBadge.title = getMsg('todo-badge-title', [nombre])
     this.todoBadge.classList[nombre ? 'remove' : 'add']('hidden')
   }
-  // Fichier todo ouvert (et suivi) s'il existe, issues GitHub "todo"
-  // ouvertes dans le navigateur s'il y en a
+  // Issues GitHub "todo" ouvertes dans le navigateur, puis recomptées à
+  // chaque retour dans Board pendant TODO_WATCH_DURATION
   onClickTodoBadge(ev){
     stopEvent(ev)
-    if (this.todoFileExists) {
-      server.send({action: 'open-file-text', path: this.todoFilePath}, null)
-      this.watchTodoFile()
-    }
-    if (this.todoGithubCount) {
-      server.send({action: 'open-todo-issues', path: this.path}, null)
-    }
+    server.send({action: 'open-todo-issues', path: this.path}, null)
+    this.watchTodos()
   }
-  // Suivi du fichier todo après ouverture : recomptage régulier (et au
-  // retour dans Board) pendant TODO_WATCH_DURATION
-  static TODO_WATCH_INTERVAL = 10 * 1000
   static TODO_WATCH_DURATION = 60 * 60 * 1000
-  watchTodoFile(){
+  watchTodos(){
     this.todoWatchEnd = Date.now() + Project.TODO_WATCH_DURATION
-    if (this.todoWatchTimer) return
-    this.todoWatchOnFocus = () => this.refreshWatchedTodo()
+    if (this.todoWatchOnFocus) return
+    this.todoWatchOnFocus = () => {
+      if (Date.now() > this.todoWatchEnd) {
+        window.removeEventListener('focus', this.todoWatchOnFocus)
+        this.todoWatchOnFocus = null
+      } else {
+        this.getTodosAndSetBadge()
+      }
+    }
     listen(window, 'focus', this.todoWatchOnFocus)
-    this.todoWatchTimer = setInterval(() => this.refreshWatchedTodo(), Project.TODO_WATCH_INTERVAL)
-  }
-  refreshWatchedTodo(){
-    if (Date.now() > this.todoWatchEnd) return this.unwatchTodoFile()
-    this.getTodosAndSetBadge(null, true)
-  }
-  unwatchTodoFile(){
-    clearInterval(this.todoWatchTimer)
-    this.todoWatchTimer = null
-    window.removeEventListener('focus', this.todoWatchOnFocus)
   }
 
   setNombreTachesInBadge(nombre){

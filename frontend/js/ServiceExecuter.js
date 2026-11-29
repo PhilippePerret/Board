@@ -39,6 +39,7 @@ class ServiceExecuter {
     const SDATA = (ALL_SERVICES_DATA).filter(d => d.id == this.id)[0]
     // Valeurs persistées au-delà des params déclarés (ex. ancien schéma) : ignorées
     if (Array.isArray(baseParams)) baseParams = baseParams.slice(0, SDATA.params.length)
+    baseParams = this.withCurrentProjectValues(SDATA, baseParams)
     const dynParams = SDATA.dynParams || []
     const dictParamsValues = this.persistedDictParamsValues(SDATA, baseParams)
     const fixed = this.service.fixed ?? {}
@@ -69,6 +70,19 @@ class ServiceExecuter {
   // via bypassExec (double application sinon).
   applyAfterDefinedParams(arraysParamsValues){
     return this.service.afterDefinedParams ? this.service.afterDefinedParams(arraysParamsValues) : arraysParamsValues
+  }
+
+  // Un paramètre de type 'project' prend toujours la valeur actuelle de la
+  // propriété du projet, jamais celle mémorisée à la définition du service.
+  withCurrentProjectValues(SDATA, baseParams){
+    if (!this.projet || !Array.isArray(baseParams)) return baseParams
+    const params = [...baseParams]
+    SDATA.params.forEach((p, i) => {
+      if (p.type !== 'project') return
+      const value = this.projet[p.id]
+      if (value != null && value !== '') params[i] = [value]
+    })
+    return params
   }
 
   // Reconstruit {id: valeur} des params déjà persistés, en zippant l'ordre
