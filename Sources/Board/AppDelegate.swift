@@ -87,16 +87,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         // window.center()
         window.contentViewController = contentViewController
-        // setFrameAutosaveName APRÈS contentViewController : l'assignation du
-        // contentViewController redimensionne la fenêtre selon la vue de
-        // ViewController#loadView (taille codée en dur) — si l'autosave est
-        // restauré avant, ce redimensionnement écrase la taille restaurée
-        // (la position, elle, n'est pas affectée, d'où le symptôme initial :
-        // position persistée, taille jamais).
-        window.setFrameAutosaveName("MainWindow")
-        // POSITIONNEMENT PAR DÉFAUT — premier lancement uniquement
-        if UserDefaults.standard.object(forKey: "NSWindow Frame MainWindow") == nil {
+        // Frame restauré APRÈS contentViewController (qui redimensionne la fenêtre)
+        if let saved = UserDefaults.standard.string(forKey: AppDelegate.frameKey),
+           case let rect = NSRectFromString(saved),
+           rect.width > 100, rect.height > 100,
+           NSScreen.screens.contains(where: { $0.visibleFrame.intersects(rect) }) {
+            window.setFrame(rect, display: false)
+        } else {
             window.setFrameOrigin(NSPoint(x: 600, y: 400))
+        }
+        for name in [NSWindow.didResizeNotification, NSWindow.didMoveNotification, NSWindow.didEndLiveResizeNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(saveWindowFrame(_:)), name: name, object: window)
         }
         window.makeKeyAndOrderFront(nil)
         window.orderFrontRegardless()
@@ -106,6 +107,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         true
+    }
+
+    static let frameKey = "BoardMainWindowFrame"
+
+    @objc func saveWindowFrame(_ notification: Notification) {
+        guard let w = window, !w.isMiniaturized, !w.styleMask.contains(.fullScreen) else { return }
+        UserDefaults.standard.set(NSStringFromRect(w.frame), forKey: AppDelegate.frameKey)
     }
 
     @objc func openPreferences(_ sender: Any?) {
