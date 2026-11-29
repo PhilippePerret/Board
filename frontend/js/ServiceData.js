@@ -565,9 +565,9 @@ const COMMON_SERVICES_DATA = [
         new ErrorsDialog(data).show()
       }
     , params: [
-        {id: 'docu-main-file-adoc', type: 'project', if_undefined: {q: getMsg('select-docu-main-file'), type: 'path'}}
+        {id: 'docu-main-file-adoc', type: 'project', if_undefined: {type: 'cancel', title: getMsg('update-documentation'), q: getMsg('docu-none')}}
       ]
-    , successMessage: (retour, dictParamsValues, projet) => getMsg('docu-updated', [projet.title])
+    , successMessage: (retour, dictParamsValues, projet) => retour.no_docu ? getMsg('docu-none') : getMsg('docu-updated', [projet.title])
   },
 
   // Ouverture de la documentation

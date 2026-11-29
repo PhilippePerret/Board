@@ -9,6 +9,7 @@ Object.assign(MESSAGES, {
   // Nouveaux messages à mettre dans les MESSAGES.js
 
   , 'docu-updated': "Documentation de $1 actualisée."
+  , 'docu-none': "Ce projet n'a pas de documentation (à initier avec « Initier la documentation »)."
   , 'gh-fixed-clipboard': "Fixed #… (presse-papier)"
   , 'gh-fixed-clipboard-done': "Texte copié dans le presse-papier."
   , 'git-join-github': "Rejoindre sur Github"

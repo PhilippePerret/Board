@@ -1,8 +1,10 @@
 require 'json'
+class NoDocu < StandardError; end
 begin
   table = {ok: true, message: nil, error: nil}
 
-  MAIN_FILE_PATH = ARGV[0]
+  MAIN_FILE_PATH = ARGV[0].to_s
+  raise NoDocu unless !MAIN_FILE_PATH.empty? && File.file?(MAIN_FILE_PATH)
   MAIN_FILE_NAME = File.basename(MAIN_FILE_PATH)
   FOLDER_MAIN_FILE = File.dirname(MAIN_FILE_PATH)
   # asciidoctor du Ruby embarqué dans l'app, jamais celui de l'ordinateur
@@ -47,6 +49,8 @@ begin
     table[:error] = res
   end
 
+rescue NoDocu
+  table[:no_docu] = true
 rescue Exception => e
   table[:ok] = false
   table[:error] = e.message
