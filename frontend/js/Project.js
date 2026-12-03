@@ -1122,10 +1122,10 @@ class Project {
     this.todoPopupOutside = (ev) => {
       if (!pop.contains(ev.target) && ev.target !== this.todoBadge) this.closeTodoPopup()
     }
-    listen(document, 'mousedown', this.todoPopupOutside)
+    document.addEventListener('mousedown', this.todoPopupOutside, true)
   }
   closeTodoPopup(){
-    document.removeEventListener('mousedown', this.todoPopupOutside)
+    document.removeEventListener('mousedown', this.todoPopupOutside, true)
     this.todoPopup.remove()
     this.todoPopup = null
     this.getTodosAndSetBadge()
