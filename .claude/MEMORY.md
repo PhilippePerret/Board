@@ -70,3 +70,5 @@
 - [Jamais parler des commits](feedbacks/no_commit_status_remark.md) — ni « pas de commit » ni « commité », le commit Fixed #N se fait en silence
 - [Commande "!" = pas de réponse](feedbacks/no_reply_to_bang_commands.md) — sortie d'une commande lancée par Phil avec "!" : réponse vide
 - [App portable, embarqué seul](feedbacks/app_portable_embedded_only.md) — jamais proposer un outil installé localement (pandoc…), tout doit être dans vendor/bundle
+- [Court mais complet : recompilation](feedbacks/terse_keeps_rebuild_info.md) — Swift modifié = toujours dire « recompilation complète nécessaire », même en une ligne
+- [Pas de récap d'une page affichée](feedbacks/no_recap_of_visible_page.md) — page/maquette ouverte = chemin seul, jamais paraphraser ce qu'elle montre
