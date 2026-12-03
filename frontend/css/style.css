@@ -399,11 +399,11 @@ div.todo-popup div.task-li {
 div.todo-popup div.task-li input[type="checkbox"] {
   width: 13px;
   height: 13px;
-  margin: 0 0.6em 0 0;
+  margin: 0 0.45em 0 0;
   opacity: 0.6;
   accent-color: #888;
 }
-div.todo-popup div.task-li label { cursor: pointer; font-size: 10pt; }
+div.todo-popup div.task-li label { cursor: pointer; font-size: 10.5pt; }
 div.todo-popup div.task-li.done label {
   text-decoration: line-through;
   color: #aaa;
