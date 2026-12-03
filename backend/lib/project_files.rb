@@ -38,18 +38,18 @@ def count_project_todos(request)
   require 'open3'
   require 'timeout'
   project_dir = request['path']
-  count = 0
+  issues = []
   if File.exist?(File.join(project_dir, '.git'))
     begin
       out = Timeout.timeout(8) do
-        Open3.capture2('gh', 'issue', 'list', '--label', 'todo', '--state', 'open', '--limit', '500', '--json', 'number', chdir: project_dir)[0]
+        Open3.capture2('gh', 'issue', 'list', '--label', 'todo', '--state', 'open', '--limit', '500', '--json', 'number,title', chdir: project_dir)[0]
       end
-      count = JSON.parse(out).count
+      issues = JSON.parse(out)
     rescue Exception => e
       Debug.log("count-todos : gh indisponible pour #{project_dir.inspect} (#{e.message})")
     end
   end
-  RETOUR.data = {github: count}
+  RETOUR.data = {github: issues.count, issues: issues}
   RETOUR.ok = true
 end
 
@@ -57,6 +57,15 @@ end
 def open_todo_issues(request)
   require 'open3'
   _out, err, status = Open3.capture3('gh', 'issue', 'list', '--label', 'todo', '--state', 'open', '--web', chdir: request['path'])
+  RETOUR.ok = status.success?
+  RETOUR.error = err unless status.success?
+end
+
+# Ferme (done = true) ou rouvre l'issue "todo" +request['number']+
+def toggle_todo_issue(request)
+  require 'open3'
+  ope = request['done'] ? 'close' : 'reopen'
+  _out, err, status = Open3.capture3('gh', 'issue', ope, request['number'].to_s, chdir: request['path'])
   RETOUR.ok = status.success?
   RETOUR.error = err unless status.success?
 end

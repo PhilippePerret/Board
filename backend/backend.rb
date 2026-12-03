@@ -225,6 +225,9 @@ begin
   when 'open-todo-issues'
     require_relative 'lib/project_files.rb'
     open_todo_issues(request)
+  when 'toggle-todo-issue'
+    require_relative 'lib/project_files.rb'
+    toggle_todo_issue(request)
 
   # ========== EXÉCUTIONS DES SERVICES =================
 

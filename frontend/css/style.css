@@ -375,6 +375,23 @@ div.project div.todo-badge {
   cursor: pointer;
   background-color: rgb(200, 120, 0);
 }
+div.todo-popup {
+  position: fixed;
+  z-index: 1002;
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  padding: 6px 10px;
+  max-width: 400px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+div.todo-popup div.task-li { padding: 3px 0; }
+div.todo-popup div.task-li.done label {
+  text-decoration: line-through;
+  color: #aaa;
+}
 div.todoist img.picto {
   position: absolute;
   top:-8px; 

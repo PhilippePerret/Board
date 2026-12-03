@@ -41,7 +41,7 @@ Object.assign(MESSAGES, {
   , 'service-done-open-finder-window': "Fenêtre Finder ouverte sur $1."
   , 'service-done-run-script': "Script « $1 » exécuté."
   , 'service-done-exec-bash-code': "Code exécuté."
-  , 'todo-badge-title': "$1 issue(s) GitHub “todo” à faire. Cliquer pour les ouvrir."
+  , 'todo-badge-title': "$1 issue(s) GitHub “todo” à faire. Cliquer pour la liste, Cmd+clic pour GitHub."
 })
 
 Object.assign(ERRORS, {

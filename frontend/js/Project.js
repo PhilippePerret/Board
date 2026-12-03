@@ -1088,17 +1088,56 @@ class Project {
     })
   }
   setTodoBadge(retour){
+    this.todos = retour?.data?.issues ?? []
     const nombre = retour?.data?.github ?? 0
     this.todoBadge.textContent = nombre
     this.todoBadge.title = getMsg('todo-badge-title', [nombre])
     this.todoBadge.classList[nombre ? 'remove' : 'add']('hidden')
   }
-  // Issues GitHub "todo" ouvertes dans le navigateur, puis recomptées à
-  // chaque retour dans Board pendant TODO_WATCH_DURATION
+  // Clic : liste à cocher sous la pastille. Cmd+clic : issues sur GitHub.
   onClickTodoBadge(ev){
     stopEvent(ev)
-    server.send({action: 'open-todo-issues', path: this.path}, null)
-    this.watchTodos()
+    if (ev.metaKey) {
+      server.send({action: 'open-todo-issues', path: this.path}, null)
+      return this.watchTodos()
+    }
+    this.todoPopup ? this.closeTodoPopup() : this.openTodoPopup()
+  }
+  openTodoPopup(){
+    const pop = DCreate('DIV', {class: 'todo-popup'})
+    ;(this.todos || []).forEach(issue => {
+      const li = DCreate('DIV', {class: 'task-li'})
+      const cbId = `todo-${this.id}-${issue.number}`
+      const cb = DCreate('INPUT', {id: cbId, type: 'checkbox'})
+      listen(cb, 'change', this.onCheckTodo.bind(this, issue, cb, li))
+      li.appendChild(cb)
+      li.appendChild(DCreate('LABEL', {for: cbId, text: escapeHTML(issue.title)}))
+      pop.appendChild(li)
+    })
+    const rect = this.todoBadge.getBoundingClientRect()
+    pop.style.left = `${rect.left}px`
+    pop.style.top  = `${rect.bottom + 4}px`
+    document.body.appendChild(pop)
+    this.todoPopup = pop
+    this.todoPopupOutside = (ev) => {
+      if (!pop.contains(ev.target) && ev.target !== this.todoBadge) this.closeTodoPopup()
+    }
+    listen(document, 'mousedown', this.todoPopupOutside)
+  }
+  closeTodoPopup(){
+    document.removeEventListener('mousedown', this.todoPopupOutside)
+    this.todoPopup.remove()
+    this.todoPopup = null
+    this.getTodosAndSetBadge()
+  }
+  onCheckTodo(issue, cb, li){
+    const done = cb.checked
+    li.classList.toggle('done', done)
+    server.send({action: 'toggle-todo-issue', path: this.path, number: issue.number, done: done}, (retour) => {
+      if (retour.ok) return
+      cb.checked = !done
+      li.classList.toggle('done', !done)
+    })
   }
   static TODO_WATCH_DURATION = 60 * 60 * 1000
   watchTodos(){
